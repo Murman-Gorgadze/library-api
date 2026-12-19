@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Book Cover</title>
+</head>
+<body>
+<h2>Upload Book Cover</h2>
+<form id="uploadForm" method="post" enctype="multipart/form-data">
+    <label>Book ID: <input type="number" id="bookId" required></label><br><br>
+    <label>Cover file: <input type="file" name="file" accept="image/*,.pdf" required></label><br><br>
+    <button type="submit">Upload</button>
+</form>
+<script>
+    document.getElementById('uploadForm').addEventListener('submit', function () {
+        this.action = '/api/books/' + document.getElementById('bookId').value + '/cover';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library API</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f6f7f9; color: #222; }
+        h1 { margin-bottom: 4px; }
+        p.sub { color: #666; margin-top: 0; }
+        h2 { font-size: 1rem; color: #555; margin-top: 28px; text-transform: uppercase; letter-spacing: .05em; }
+        a.card { display: block; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 8px 0; text-decoration: none; color: inherit; }
+        a.card:hover { border-color: #3b82f6; }
+        a.card b { color: #2563eb; }
+        a.card span { display: block; color: #666; font-size: .9rem; margin-top: 2px; }
+        code { background: #eef; padding: 1px 4px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+<h1>Library API</h1>
+<p class="sub">Spring Boot + H2 · Authors, Books, Categories</p>
+
+<h2>Data (JSON)</h2>
+<a class="card" href="/api/books"><b>Books</b><span><code>GET /api/books</code>: paginated list</span></a>
+<a class="card" href="/api/books?page=0&size=5&sortBy=price&direction=desc"><b>Books sorted by price</b><span>Pagination + sorting example</span></a>
+<a class="card" href="/api/books?category=Fantasy"><b>Books in category "Fantasy"</b><span>Custom JPQL query with a JOIN</span></a>
+<a class="card" href="/api/books/price-range?min=10&max=30&since=1900"><b>Books by price range</b><span>Custom <code>@Query</code></span></a>
+<a class="card" href="/api/authors"><b>Authors</b><span><code>GET /api/authors</code></span></a>
+<a class="card" href="/api/authors/stats/book-counts"><b>Books per author</b><span>Statistics query</span></a>
+<a class="card" href="/api/categories"><b>Categories</b><span><code>GET /api/categories</code></span></a>
+
+<h2>Tools</h2>
+<a class="card" href="/swagger-ui.html"><b>Swagger UI</b><span>Try every endpoint (GET, POST, PUT, DELETE) from the browser</span></a>
+<a class="card" href="/upload.html"><b>Upload book cover</b><span>multipart/form-data form</span></a>
+<a class="card" href="/h2-console" target="_blank"><b>H2 database console</b><span>JDBC URL <code>jdbc:h2:file:./data/librarydb</code>, user <code>sa</code></span></a>
+</body>
+</html>
