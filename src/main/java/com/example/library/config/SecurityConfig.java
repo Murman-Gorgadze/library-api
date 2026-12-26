@@ -1,9 +1,9 @@
 package com.example.library.config;
 
+import com.example.library.security.SecurityResponseHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -15,7 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityResponseHandler responseHandler) throws Exception {
         http
                 // Pure REST API -> CSRF protection is not needed
                 .csrf(csrf -> csrf.disable())
@@ -36,8 +36,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/**").authenticated()
                         .anyRequest().authenticated())
                 // HTTP Basic authentication (no HTML login form)
-                .httpBasic(Customizer.withDefaults())
-                .logout(Customizer.withDefaults());
+                .httpBasic(basic -> basic.authenticationEntryPoint(responseHandler))
+                // Localized JSON for 401, 403 and logout
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(responseHandler)
+                        .accessDeniedHandler(responseHandler))
+                .logout(logout -> logout.logoutSuccessHandler(responseHandler));
         return http.build();
     }
 

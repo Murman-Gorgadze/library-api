@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import com.example.library.dto.BookRequest;
 import com.example.library.dto.BookResponse;
+import com.example.library.dto.MessageResponse;
+import com.example.library.i18n.Messages;
 import com.example.library.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -25,6 +27,7 @@ import java.util.List;
 public class BookController {
 
     private final BookService bookService;
+    private final Messages messages;
 
     /**
      * Paginated + sorted list, optionally filtered by title or category.
@@ -85,8 +88,8 @@ public class BookController {
 
     @Operation(summary = "Delete a book by id (requires authentication)")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public MessageResponse delete(@PathVariable Long id) {
         bookService.delete(id);
-        return ResponseEntity.noContent().build();
+        return new MessageResponse(HttpStatus.OK.value(), messages.get("success.book.deleted", id));
     }
 }

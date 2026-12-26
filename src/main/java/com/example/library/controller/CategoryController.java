@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import com.example.library.dto.CategoryRequest;
 import com.example.library.dto.CategoryResponse;
+import com.example.library.dto.MessageResponse;
+import com.example.library.i18n.Messages;
 import com.example.library.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import java.util.List;
 public class CategoryController {
 
     private final CategoryService categoryService;
+    private final Messages messages;
 
     @Operation(summary = "Get all categories")
     @GetMapping
@@ -45,8 +48,8 @@ public class CategoryController {
 
     @Operation(summary = "Delete a category by id (requires authentication)")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public MessageResponse delete(@PathVariable Long id) {
         categoryService.delete(id);
-        return ResponseEntity.noContent().build();
+        return new MessageResponse(HttpStatus.OK.value(), messages.get("success.category.deleted", id));
     }
 }

@@ -9,6 +9,7 @@ import com.example.library.repository.BookRepository;
 import com.example.library.repository.CategoryRepository;
 import com.example.library.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,7 @@ import java.util.Set;
  * Inserts example data on startup. Every record is only added if it is missing
  * (category by name, author by email, book by ISBN, user by username), so restarting the app never creates duplicates.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
@@ -71,6 +73,9 @@ public class DataSeeder implements CommandLineRunner {
         book("Crime and Punishment", "9780140449136", 1866, "16.40", dostoevsky, crime, classic);
         book("Harry Potter and the Philosopher's Stone", "9780747532699", 1997, "22.00", rowling, fantasy, children);
         book("Harry Potter and the Chamber of Secrets", "9780747538493", 1998, "24.50", rowling, fantasy, children);
+
+        log.info("Example data ready: {} authors, {} categories, {} books",
+                authorRepository.count(), categoryRepository.count(), bookRepository.count());
     }
 
     private void user(String username, String rawPassword, String role) {

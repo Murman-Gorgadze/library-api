@@ -1,5 +1,7 @@
 package com.example.library.service;
 
+import com.example.library.exception.BadRequestException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -13,8 +15,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class FileStorageService {
 
@@ -34,12 +38,12 @@ public class FileStorageService {
     /** Physically stores the file on disk and returns the generated file name. */
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("File must not be empty");
+            throw new BadRequestException("error.file.empty");
         }
         String original = StringUtils.cleanPath(file.getOriginalFilename() == null ? "" : file.getOriginalFilename());
         String ext = StringUtils.getFilenameExtension(original);
         if (ext == null || !ALLOWED_EXTENSIONS.contains(ext.toLowerCase())) {
-            throw new IllegalArgumentException("Allowed file types: " + ALLOWED_EXTENSIONS);
+            throw new BadRequestException("error.file.type", String.join(", ", new TreeSet<>(ALLOWED_EXTENSIONS)));
         }
         String fileName = UUID.randomUUID() + "." + ext.toLowerCase();
         try (InputStream in = file.getInputStream()) {
@@ -54,8 +58,9 @@ public class FileStorageService {
         if (fileName == null) return;
         try {
             Files.deleteIfExists(uploadPath.resolve(fileName));
-        } catch (IOException ignored) {
+        } catch (IOException e) {
             // best effort cleanup
+            log.warn("Could not delete uploaded file {}", fileName, e);
         }
     }
 }

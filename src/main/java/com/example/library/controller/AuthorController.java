@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import com.example.library.dto.AuthorBookCount;
 import com.example.library.dto.AuthorRequest;
 import com.example.library.dto.AuthorResponse;
+import com.example.library.dto.MessageResponse;
+import com.example.library.i18n.Messages;
 import com.example.library.service.AuthorService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -23,6 +25,7 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorService authorService;
+    private final Messages messages;
 
     @Operation(summary = "Get a paginated and sorted list of authors")
     @GetMapping
@@ -74,8 +77,8 @@ public class AuthorController {
 
     @Operation(summary = "Delete an author by id (requires authentication)")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public MessageResponse delete(@PathVariable Long id) {
         authorService.delete(id);
-        return ResponseEntity.noContent().build();
+        return new MessageResponse(HttpStatus.OK.value(), messages.get("success.author.deleted", id));
     }
 }

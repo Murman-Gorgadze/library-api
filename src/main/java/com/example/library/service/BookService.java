@@ -1,10 +1,12 @@
 package com.example.library.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import com.example.library.dto.BookRequest;
 import com.example.library.dto.BookResponse;
 import com.example.library.entity.Book;
 import com.example.library.entity.Category;
+import com.example.library.exception.BadRequestException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.BookRepository;
 import com.example.library.repository.CategoryRepository;
@@ -19,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BookService {
@@ -30,6 +33,7 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public Page<BookResponse> findAll(String title, String category, Pageable pageable) {
+        log.debug("Listing books: page={}, size={}", pageable.getPageNumber(), pageable.getPageSize());
         Page<Book> page;
         if (category != null && !category.isBlank()) {
             page = bookRepository.findByCategoryName(category, pageable);
@@ -43,6 +47,7 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public BookResponse findById(Long id) {
+        log.debug("Reading book id={}", id);
         return BookResponse.from(getEntity(id));
     }
 
@@ -61,17 +66,21 @@ public class BookService {
     @Transactional
     public BookResponse create(BookRequest request) {
         if (bookRepository.existsByIsbn(request.isbn())) {
-            throw new IllegalArgumentException("ISBN already exists: " + request.isbn());
+            throw new BadRequestException("error.book.isbn-exists", request.isbn());
         }
         Book book = new Book();
         apply(book, request);
-        return BookResponse.from(bookRepository.save(book));
+        bookRepository.save(book);
+        log.info("Book created: id={}, authorId={}", book.getId(), request.authorId());
+        return BookResponse.from(book);
     }
 
     @Transactional
     public BookResponse update(Long id, BookRequest request) {
         Book book = getEntity(id);
         apply(book, request);
+        bookRepository.flush(); // constraint violations must surface before success is logged
+        log.info("Book updated: id={}", id);
         return BookResponse.from(book);
     }
 
@@ -81,6 +90,7 @@ public class BookService {
         String oldFile = book.getCoverFileName();
         book.setCoverFileName(fileStorageService.store(file));
         fileStorageService.delete(oldFile);
+        log.info("Book cover uploaded: id={}, size={} bytes", id, file.getSize());
         return BookResponse.from(book);
     }
 
@@ -89,12 +99,14 @@ public class BookService {
         Book book = getEntity(id);
         book.getAuthor().getBooks().remove(book);
         bookRepository.delete(book);
+        bookRepository.flush();
         fileStorageService.delete(book.getCoverFileName());
+        log.info("Book deleted: id={}", id);
     }
 
     private Book getEntity(Long id) {
         return bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Book not found with id " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("error.book.not-found", id));
     }
 
     private void apply(Book book, BookRequest request) {
@@ -107,7 +119,7 @@ public class BookService {
         if (request.categoryIds() != null) {
             for (Long categoryId : request.categoryIds()) {
                 categories.add(categoryRepository.findById(categoryId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Category not found with id " + categoryId)));
+                        .orElseThrow(() -> new ResourceNotFoundException("error.category.not-found", categoryId)));
             }
         }
         book.setCategories(categories);
